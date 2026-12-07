@@ -1,12 +1,12 @@
 <?php
 $this->widget('application.components.BreadCrumb', array(
         'crumbs' => array(
-                array('name' => 'Loan', 'url' => array('')),
-                array('name' => 'Loan Person', 'url' => array('')),
+                array('name' => LoanBook::label(), 'url' => array('')),
+                array('name' => LoanBook::label() . ' Person', 'url' => array('')),
         ),
 ));
 
-if (Yii::app()->user->checkAccess('LoanPersons.Create')) {
+if (LoanBook::can('LoanPersons', 'Create')) {
     echo $this->renderPartial('_form', array('model' => $model));
 }
 ?>
@@ -493,7 +493,7 @@ endforeach;
     <div id="statusMsg"></div>
     <div class="card card-primary mt-3">
         <div class="card-header">
-            <h3 class="card-title">Manage Loan Persons</h3>
+            <h3 class="card-title">Manage <?= CHtml::encode(LoanBook::label()) ?> Persons</h3>
 
             <div class="card-tools">
                 <button type="button" class="btn btn-tool" data-card-widget="collapse">
@@ -593,7 +593,7 @@ endforeach;
 $this->beginWidget('zii.widgets.jui.CJuiDialog', array(
         'id' => 'update-dialog',
         'options' => array(
-                'title' => 'Update Loan Person',
+                'title' => 'Update ' . LoanBook::label() . ' Person',
                 'autoOpen' => false,
                 'modal' => true,
                 'width' => 700,

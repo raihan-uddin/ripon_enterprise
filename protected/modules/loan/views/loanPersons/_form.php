@@ -85,7 +85,7 @@
             </div>
             <div>
                 <div class="lp-header-title">
-                    <?= $model->isNewRecord ? 'Add Loan Person' : 'Update Loan Person'; ?>
+                    <?= $model->isNewRecord ? 'Add ' . LoanBook::label() . ' Person' : 'Update ' . LoanBook::label() . ' Person'; ?>
                 </div>
                 <div class="lp-header-sub">
                     <?= $model->isNewRecord ? 'Register a new person for loan tracking' : 'Modify person details'; ?>
@@ -182,7 +182,7 @@
             <?php
             echo CHtml::ajaxSubmitButton(
                     $model->isNewRecord ? 'Save Person' : 'Update Person',
-                    CHtml::normalizeUrl(['/loan/loanPersons/create', 'render' => true]),
+                    CHtml::normalizeUrl([LoanBook::route('loanPersons/create'), 'render' => true]),
                     [
                             'dataType' => 'json',
                             'type' => 'post',

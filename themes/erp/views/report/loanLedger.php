@@ -2,7 +2,7 @@
 $this->widget('application.components.BreadCrumb', array(
     'crumbs' => array(
         array('name' => 'Report', 'url' => array('')),
-        array('name' => 'Loan'),
+        array('name' => LoanBook::label()),
         array('name' => 'Person Ledger'),
     ),
 ));
@@ -32,7 +32,7 @@ $this->widget('application.components.BreadCrumb', array(
 
 <div class="card card-primary" id="loanFilterCard">
     <div class="card-header">
-        <h3 class="card-title"><i class="fa fa-book" style="margin-right:6px;"></i>Loan Person Ledger</h3>
+        <h3 class="card-title"><i class="fa fa-book" style="margin-right:6px;"></i><?= CHtml::encode(LoanBook::label()) ?> Person Ledger</h3>
         <div class="card-tools">
             <button type="button" class="btn btn-tool" data-card-widget="collapse">
                 <i class="fa fa-minus"></i>
@@ -124,7 +124,7 @@ function loadLoanLedger() {
     btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Loading...');
     $('#loanPrintBtnWrapper').hide();
 
-    $.post('<?= CController::createUrl('/report/loanLedgerView') ?>', {
+    $.post('<?= Yii::app()->createUrl(LoanBook::ledgerRoute() . 'View') ?>', {
         date_from: dateFrom,
         date_to:   dateTo,
         person_id: personId

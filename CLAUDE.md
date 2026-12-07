@@ -40,7 +40,7 @@ index.php
 
 ### Module Structure
 
-The app is split into 7 modules, each self-contained with `models/`, `controllers/`, and views (in `themes/erp/views/`):
+The app is split into 8 modules, each self-contained with `models/`, `controllers/`, and views (in `themes/erp/views/`):
 
 | Module | Path | Responsibility |
 |--------|------|----------------|
@@ -51,6 +51,9 @@ The app is split into 7 modules, each self-contained with `models/`, `controller
 | `user` | `protected/modules/user/` | User authentication & profiles |
 | `rights` | `protected/modules/rights/` | RBAC authorization |
 | `loan` | `protected/modules/loan/` | Loan management |
+| `loanb` | `protected/modules/loan/` (same code) | "Loan B" — a second, separate loan book |
+
+**Loan books:** `loan` and `loanb` are the same `LoanModule` registered twice in `protected/config/main.php`. They share controllers, models and views; `protected/modules/loan/components/LoanBook.php` maps each module id to its own tables (`loan_*` / `loan_b_*`), label and ledger route. Never hardcode `loan_persons`, `loan_transactions` or `/loan/...` URLs in loan code — use `LoanBook::personsTable()`, `LoanBook::transactionsTable()`, `LoanBook::route()`. Permissions are per book (`Loan.*` vs `Loanb.*`, `Report.LoanLedger` vs `Report.LoanBLedger`).
 
 Core controllers (site dashboard, reports, manufacturers, product catalog) live in `protected/controllers/`.
 

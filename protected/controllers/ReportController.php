@@ -1407,15 +1407,48 @@ class ReportController extends RController
 
     public function actionLoanLedger()
     {
-        Yii::import('application.modules.loan.models.*');
-        $this->pageTitle = 'LOAN LEDGER';
-        $persons = LoanPersons::model()->findAll(array('order' => 'name ASC', 'condition' => 'status=1'));
-        $this->render('loanLedger', array('persons' => $persons));
+        $this->renderLoanLedger('loan');
     }
 
     public function actionLoanLedgerView()
     {
+        $this->renderLoanLedgerView('loan');
+    }
+
+    // Loan B — same ledger, second loan book (see LoanBook).
+    public function actionLoanBLedger()
+    {
+        $this->renderLoanLedger('loanb');
+    }
+
+    public function actionLoanBLedgerView()
+    {
+        $this->renderLoanLedgerView('loanb');
+    }
+
+    /**
+     * Selects the loan book the ledger actions read from.
+     */
+    private function useLoanBook($bookId)
+    {
         Yii::import('application.modules.loan.models.*');
+        Yii::import('application.modules.loan.components.*');
+        LoanBook::activate($bookId);
+    }
+
+    private function renderLoanLedger($bookId)
+    {
+        $this->useLoanBook($bookId);
+        $this->pageTitle = strtoupper(LoanBook::label()) . ' LEDGER';
+        $persons = LoanPersons::model()->findAll(array('order' => 'name ASC', 'condition' => 'status=1'));
+        $this->render('loanLedger', array('persons' => $persons));
+    }
+
+    private function renderLoanLedgerView($bookId)
+    {
+        $this->useLoanBook($bookId);
+        $txnTable    = LoanBook::transactionsTable();
+        $personTable = LoanBook::personsTable();
         if (Yii::app()->request->isAjaxRequest) {
             Yii::app()->clientScript->scriptMap['jquery.js'] = false;
         }
@@ -1433,7 +1466,7 @@ class ReportController extends RController
 
             // Opening balance (all transactions before the date range)
             $openSql = "SELECT SUM(CASE WHEN transaction_type = 'lend' THEN amount ELSE -amount END) AS balance
-                        FROM loan_transactions t
+                        FROM $txnTable t
                         WHERE t.transaction_date < :dateFrom" . ($personId > 0 ? " AND t.person_id = :personId" : "");
             $openCmd = Yii::app()->db->createCommand($openSql);
             $openCmd->bindValue(':dateFrom', $dateFrom);
@@ -1444,8 +1477,8 @@ class ReportController extends RController
             // Transactions in range
             $sql = "SELECT t.id, t.person_id, t.transaction_type, t.amount, t.transaction_date, t.note, t.created_at,
                            p.name AS person_name
-                    FROM loan_transactions t
-                    LEFT JOIN loan_persons p ON t.person_id = p.id
+                    FROM $txnTable t
+                    LEFT JOIN $personTable p ON t.person_id = p.id
                     WHERE t.transaction_date BETWEEN :dateFrom AND :dateTo
                     $personCond
                     ORDER BY t.transaction_date ASC, t.id ASC";

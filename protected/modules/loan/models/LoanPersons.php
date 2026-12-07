@@ -24,7 +24,7 @@ class LoanPersons extends CActiveRecord
 	 */
 	public function tableName()
 	{
-		return 'loan_persons';
+		return LoanBook::personsTable();
 	}
 
 	/**
@@ -84,7 +84,7 @@ class LoanPersons extends CActiveRecord
                     WHEN transaction_type='lend' THEN amount
                     ELSE -amount
                 END
-            ) FROM loan_transactions
+            ) FROM " . LoanBook::transactionsTable() . "
             WHERE person_id = :pid
         ")->queryScalar([':pid' => $this->id]) ?? 0;
     }

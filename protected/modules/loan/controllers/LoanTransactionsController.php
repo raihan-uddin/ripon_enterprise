@@ -131,7 +131,7 @@ class LoanTransactionsController extends Controller
                 ELSE 0
             END
         ) AS balance')
-            ->from('loan_transactions')
+            ->from(LoanBook::transactionsTable())
             ->where('person_id = :pid', [':pid' => $personId])
             ->queryScalar();
 
