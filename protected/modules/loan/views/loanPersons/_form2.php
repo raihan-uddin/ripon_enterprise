@@ -85,8 +85,8 @@ $form = $this->beginWidget('CActiveForm', array(
             <div>
                 <div class="lp-header-title">
                     <?= $model->isNewRecord
-                            ? 'Add Loan Person'
-                            : 'Update Loan Person: ' . CHtml::encode($model->name); ?>
+                            ? 'Add ' . LoanBook::label() . ' Person'
+                            : 'Update ' . LoanBook::label() . ' Person: ' . CHtml::encode($model->name); ?>
                 </div>
                 <div class="lp-header-sub">
                     <?= $model->isNewRecord ? 'Fill in person details below' : 'Edit the details and save'; ?>

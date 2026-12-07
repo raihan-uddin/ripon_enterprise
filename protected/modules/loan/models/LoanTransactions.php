@@ -23,7 +23,7 @@ class LoanTransactions extends CActiveRecord
 	 */
 	public function tableName()
 	{
-		return 'loan_transactions';
+		return LoanBook::transactionsTable();
 	}
 
 	/**

@@ -1,12 +1,12 @@
 <?php
 $this->widget('application.components.BreadCrumb', array(
         'crumbs' => array(
-                array('name' => 'Loan', 'url' => array('')),
-                array('name' => 'Loan Transactions', 'url' => array('')),
+                array('name' => LoanBook::label(), 'url' => array('')),
+                array('name' => LoanBook::label() . ' Transactions', 'url' => array('')),
         ),
 ));
 
-if (Yii::app()->user->checkAccess('LoanTransactions.Create')) {
+if (LoanBook::can('LoanTransactions', 'Create')) {
     echo $this->renderPartial('_form', array('model' => $model));
 }
 ?>
@@ -493,7 +493,7 @@ endforeach;
 <div id="statusMsg"></div>
 <div class="card card-primary mt-3">
     <div class="card-header">
-        <h3 class="card-title">Manage Loan Transaction</h3>
+        <h3 class="card-title">Manage <?= CHtml::encode(LoanBook::label()) ?> Transaction</h3>
 
         <div class="card-tools">
             <button type="button" class="btn btn-tool" data-card-widget="collapse">
@@ -603,7 +603,7 @@ endforeach;
 
                         [
                                 'name' => 'note',
-                                'value' => 'strlen($data->note) > 40 
+                                'value' => 'strlen((string)$data->note) > 40 
                                     ? substr($data->note, 0, 40) . "…" 
                                     : $data->note',
                                 'htmlOptions' => ['style' => 'max-width:220px'],
@@ -657,7 +657,7 @@ endforeach;
 $this->beginWidget('zii.widgets.jui.CJuiDialog', array(
         'id' => 'update-dialog',
         'options' => array(
-                'title' => 'Update Loan',
+                'title' => 'Update ' . LoanBook::label(),
                 'autoOpen' => false,
                 'modal' => true,
                 'width' => 700,

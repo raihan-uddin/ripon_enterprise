@@ -87,6 +87,9 @@ return array(
         'commercial',
         'sell',
         'loan',
+        // SR Loan — a second, separate loan book. Same code as `loan`, own tables
+        // and permissions (see protected/modules/loan/components/LoanBook.php).
+        'srloan' => array('class' => 'application.modules.loan.LoanModule'),
         'cal' => array('debug' => FALSE),
     ),
     // application components

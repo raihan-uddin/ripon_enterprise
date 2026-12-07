@@ -189,7 +189,7 @@
         if ($model->isNewRecord) {
             echo CHtml::ajaxSubmitButton(
                     $model->isNewRecord ? 'Save Transaction' : 'Update Transaction',
-                    CHtml::normalizeUrl(['/loan/loanTransactions/create', 'render' => true]),
+                    CHtml::normalizeUrl([LoanBook::route('loanTransactions/create'), 'render' => true]),
                     [
                             'dataType' => 'json',
                             'type' => 'post',
@@ -326,7 +326,7 @@
             showLoading();
 
             lastRequest = $.ajax({
-                url: '<?= Yii::app()->createUrl("/loan/loanTransactions/getPersonBalance") ?>',
+                url: '<?= Yii::app()->createUrl(LoanBook::route('loanTransactions/getPersonBalance')) ?>',
                 type: 'POST',
                 dataType: 'json',
                 data: { person_id: personId },

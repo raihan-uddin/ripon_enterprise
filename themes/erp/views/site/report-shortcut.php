@@ -133,6 +133,9 @@
             <a class="dropdown-item" href="<?= Yii::app()->createUrl("report/loanLedger") ?>">
                 <i class="fa fa-book mr-2 text-primary"></i> Person Ledger
             </a>
+            <a class="dropdown-item" href="<?= Yii::app()->createUrl("report/srLoanLedger") ?>">
+                <i class="fa fa-book mr-2 text-primary"></i> SR Loan Person Ledger
+            </a>
         </div>
     </div>
 

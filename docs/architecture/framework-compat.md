@@ -17,6 +17,8 @@ The project uses Yii 1.x (`framework/`), which predates PHP 8.0. Several framewo
 | `framework/web/widgets/CWidget.php` | `strpos()` strict comparison |
 | `framework/logging/CLogFilter.php` | `"${var}"` interpolation replaced with `"\$".$name."="` concatenation |
 | `framework/validators/CTypeValidator.php` | `(boolean)` cast replaced with `(bool)` |
+| `framework/collections/CMap.php`, `framework/db/ar/CActiveRecord.php`, `framework/db/schema/CDbCriteria.php`, `framework/web/helpers/CJavaScript.php`, `framework/zii/widgets/CListView.php` | `is_integer()` replaced with `is_int()` (alias deprecated in PHP 8.6; fatal under `YII_DEBUG`) |
+| `protected/extensions/phpexcel/**/Calculation.php`, `**/PCLZip/pclzip.lib.php` | `is_integer()`/`is_double()`/`is_real()` aliases replaced with `is_int()`/`is_float()` (PHP 8.6) |
 | `framework/yiilite.php` | Compiled copy — mirrors all fixes from the source files above |
 
 ## Fix Patterns
