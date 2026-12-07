@@ -109,13 +109,13 @@ $endDate   = date('Y-m-t');
     </a>
     <?php endif; ?>
 
-    <?php if (Yii::app()->user->checkAccess('Loanb.LoanTransactions.Admin')): ?>
-    <a class="db-action-card t-rose" href="<?= Yii::app()->createUrl('/loanb/loanTransactions/admin') ?>">
+    <?php if (Yii::app()->user->checkAccess('Srloan.LoanTransactions.Admin')): ?>
+    <a class="db-action-card t-rose" href="<?= Yii::app()->createUrl('/srloan/loanTransactions/admin') ?>">
         <span class="db-action-badge"><?php
             try {
                 echo Yii::app()->db->createCommand()
                     ->select('FORMAT(ROUND(SUM(amount)), 0) as amount')
-                    ->from('loan_b_transactions')
+                    ->from('sr_loan_transactions')
                     ->where('transaction_date BETWEEN :s AND :e', [':s' => $startDate, ':e' => $endDate])
                     ->queryScalar();
             } catch (CDbException $e) {
@@ -123,7 +123,7 @@ $endDate   = date('Y-m-t');
             }
         ?></span>
         <div class="db-action-icon"><i class="fa fa-university"></i></div>
-        <div class="db-action-label">Loan B</div>
+        <div class="db-action-label">SR Loan</div>
     </a>
     <?php endif; ?>
 

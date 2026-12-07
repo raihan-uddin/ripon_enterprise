@@ -30,7 +30,7 @@ if ($_navPerms === null) {
         'Commercial.PurchaseOrder.Create','Commercial.PurchaseOrder.Admin',
         'Accounting.PaymentReceipt.AdminPaymentReceipt','Accounting.PaymentReceipt.Create',
         'Loan.LoanPersons.Admin','Loan.LoanTransactions.Admin',
-        'Loanb.LoanPersons.Admin','Loanb.LoanTransactions.Admin',
+        'Srloan.LoanPersons.Admin','Srloan.LoanTransactions.Admin',
         'Report.PriceListView',
         'Report.SalesReport','Report.SaleDetailsReport','Report.CustomerDueReport',
         'Report.CustomerLedger','Report.CollectionReport',
@@ -79,7 +79,7 @@ $activeInventory = $inRoute(['prodItems','prodBrands','prodModels','units','comp
 $activeSales     = $inRoute(['sell']) || $isPage('accounting','moneyReceipt');
 $activePurchase  = $inRoute(['commercial']) || $isPage('accounting','paymentReceipt');
 $activeLoan      = $inRoute(['loan']);
-$activeLoanB     = $inRoute(['loanb']);
+$activeSrLoan     = $inRoute(['srloan']);
 $activeReports   = $inRoute(['report']);
 $activeExpense   = !$activeSales && !$activePurchase && $isPage('accounting','expense')
                || $isPage('accounting','expenseHead');
@@ -553,17 +553,17 @@ nav.erp-nav .navbar-nav>.nav-item.active>.nav-link:focus{
             </li>
             <?php endif; ?>
 
-            <!-- Loan B (second loan book — same module, own tables & permissions) -->
-            <?php if ($ca('Loanb.LoanPersons.Admin') || $ca('Loanb.LoanTransactions.Admin') || $isDev): ?>
-            <li class="nav-item dropdown<?= $activeLoanB ? ' active' : '' ?>">
+            <!-- SR Loan (second loan book — same module, own tables & permissions) -->
+            <?php if ($ca('Srloan.LoanPersons.Admin') || $ca('Srloan.LoanTransactions.Admin') || $isDev): ?>
+            <li class="nav-item dropdown<?= $activeSrLoan ? ' active' : '' ?>">
                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" role="button">
-                    <i class="fa fa-handshake-o mr-1"></i> Loan B
+                    <i class="fa fa-handshake-o mr-1"></i> SR Loan
                 </a>
                 <div class="dropdown-menu">
-                    <a class="dropdown-item" href="<?= Yii::app()->createUrl('/loanb/loanPersons/admin') ?>"><i class="fa fa-user-plus"></i> Persons</a>
-                    <a class="dropdown-item" href="<?= Yii::app()->createUrl('/loanb/loanTransactions/admin') ?>"><i class="fa fa-exchange"></i> Transactions</a>
+                    <a class="dropdown-item" href="<?= Yii::app()->createUrl('/srloan/loanPersons/admin') ?>"><i class="fa fa-user-plus"></i> Persons</a>
+                    <a class="dropdown-item" href="<?= Yii::app()->createUrl('/srloan/loanTransactions/admin') ?>"><i class="fa fa-exchange"></i> Transactions</a>
                     <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="<?= Yii::app()->createUrl('/report/loanBLedger') ?>"><i class="fa fa-book"></i> Person Ledger</a>
+                    <a class="dropdown-item" href="<?= Yii::app()->createUrl('/report/srLoanLedger') ?>"><i class="fa fa-book"></i> Person Ledger</a>
                 </div>
             </li>
             <?php endif; ?>

@@ -1415,15 +1415,15 @@ class ReportController extends RController
         $this->renderLoanLedgerView('loan');
     }
 
-    // Loan B — same ledger, second loan book (see LoanBook).
-    public function actionLoanBLedger()
+    // SR Loan — same ledger, second loan book (see LoanBook).
+    public function actionSrLoanLedger()
     {
-        $this->renderLoanLedger('loanb');
+        $this->renderLoanLedger('srloan');
     }
 
-    public function actionLoanBLedgerView()
+    public function actionSrLoanLedgerView()
     {
-        $this->renderLoanLedgerView('loanb');
+        $this->renderLoanLedgerView('srloan');
     }
 
     /**

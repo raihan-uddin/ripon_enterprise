@@ -4,16 +4,16 @@
  * LoanBook — registry of the separate loan books served by the loan module.
  *
  * The loan module is registered more than once in protected/config/main.php
- * (ids `loan` and `loanb`). Every instance runs the same controllers, models
+ * (ids `loan` and `srloan`). Every instance runs the same controllers, models
  * and views; the only things that differ per book are the two tables it reads,
  * its labels and its routes. Those live here.
  *
  * The module id is the book id, so Rights permissions come out naturally as
- * `Loan.LoanPersons.Admin` / `Loanb.LoanPersons.Admin`.
+ * `Loan.LoanPersons.Admin` / `Srloan.LoanPersons.Admin`.
  *
  * To add another book: add an entry below, register the module id in
  * config/main.php, create the two tables and add the permissions
- * (see db/migrations/2026-12-07_loan_b.sql).
+ * (see db/migrations/2026-12-07_sr_loan.sql).
  */
 class LoanBook
 {
@@ -26,11 +26,11 @@ class LoanBook
             'transactions' => 'loan_transactions',
             'ledgerRoute'  => '/report/loanLedger',
         ),
-        'loanb' => array(
-            'label'        => 'Loan B',
-            'persons'      => 'loan_b_persons',
-            'transactions' => 'loan_b_transactions',
-            'ledgerRoute'  => '/report/loanBLedger',
+        'srloan' => array(
+            'label'        => 'SR Loan',
+            'persons'      => 'sr_loan_persons',
+            'transactions' => 'sr_loan_transactions',
+            'ledgerRoute'  => '/report/srLoanLedger',
         ),
     );
 
@@ -63,13 +63,13 @@ class LoanBook
         return isset(self::$_books[$id]);
     }
 
-    /** @return string current book / module id, e.g. "loan" or "loanb" */
+    /** @return string current book / module id, e.g. "loan" or "srloan" */
     public static function id()
     {
         return self::$_current;
     }
 
-    /** @return string display name, e.g. "Loan" or "Loan B" */
+    /** @return string display name, e.g. "Loan" or "SR Loan" */
     public static function label()
     {
         return self::$_books[self::$_current]['label'];
@@ -87,7 +87,7 @@ class LoanBook
 
     /**
      * Route inside the current book's module, e.g. route('loanPersons/create')
-     * gives "/loanb/loanPersons/create" when Loan B is active.
+     * gives "/srloan/loanPersons/create" when SR Loan is active.
      */
     public static function route($path)
     {
@@ -97,7 +97,7 @@ class LoanBook
     /**
      * Whether the current user may run a controller action in the current book,
      * e.g. can('LoanPersons', 'Create'). Mirrors RightsFilter: the controller
-     * wildcard ("Loanb.LoanPersons.*") or the specific action item grants access.
+     * wildcard ("Srloan.LoanPersons.*") or the specific action item grants access.
      */
     public static function can($controller, $action)
     {
