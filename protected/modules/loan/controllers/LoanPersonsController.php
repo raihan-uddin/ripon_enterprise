@@ -57,7 +57,7 @@ class LoanPersonsController extends Controller
 
             if ($model->validate()) {
                 $model->save(false);
-                echo CJSON::encode(['status' => 'success']);
+                echo CJSON::encode(['status' => 'success', 'id' => (int)$model->id, 'name' => $model->name]);
             } else {
                 echo CActiveForm::validate($model);
             }
