@@ -78,6 +78,24 @@
 .lt-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:lt-ripple-anim .5s ease-out forwards;pointer-events:none}
 @keyframes lt-ripple-anim{to{transform:scale(4);opacity:0}}
 
+/* ── quick add person ───────────────────────────────── */
+.lt-sel-row{display:flex;gap:8px;align-items:stretch}
+.lt-sel-row .lt-sel-wrap{flex:1;min-width:0}
+.lt-add-person{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border:1.5px solid #c7d2fe;border-radius:8px;background:#eef2ff;color:#4f46e5;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.lt-add-person:hover,.lt-add-person:focus{background:#e0e7ff;border-color:#6366f1;outline:none}
+.lt-qp-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.55);align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.lt-qp-overlay.lt-qp-open{display:flex}
+.lt-qp{width:100%;max-width:420px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.lt-qp-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);color:#fff;font-size:14px;font-weight:800}
+.lt-qp-close{border:none;background:transparent;color:rgba(255,255,255,.8);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.lt-qp-close:hover{color:#fff}
+.lt-qp-body{padding:18px;display:grid;gap:14px}
+.lt-qp-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;background:#f8fafc;border-top:1px solid #f1f5f9}
+.lt-qp-cancel{padding:9px 16px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;color:#475569;font-size:13px;font-weight:600;cursor:pointer}
+.lt-qp-save{padding:9px 20px;border:none;border-radius:8px;background:linear-gradient(135deg,#6366f1,#7c3aed);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.lt-qp-save:disabled{opacity:.6;cursor:default}
+@media(max-width:480px){.lt-add-person span{display:none}}
+
 /* ── grid row gap ───────────────────────────────────── */
 .lt-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .lt-grid .lt-col-full{grid-column:1/-1}
@@ -88,7 +106,12 @@
         'id' => 'loan-transaction-form',
         'enableClientValidation' => true,
         'clientOptions' => ['validateOnSubmit' => true],
-]); ?>
+]);
+
+// Quick "add person" shortcut: only on the create form, and only for users
+// who may create persons in this loan book.
+$canQuickAddPerson = $model->isNewRecord && LoanBook::can('LoanPersons', 'Create');
+?>
 
 <div class="lt-card">
 
@@ -112,14 +135,21 @@
                 <label class="lt-label" for="LoanTransactions_person_id">
                     <i class="fa fa-user" style="margin-right:4px;font-size:10px;color:#6366f1"></i> Person
                 </label>
-                <div class="lt-sel-wrap">
-                    <i class="fa fa-user lt-sel-icon"></i>
-                    <?= $form->dropDownList(
-                            $model, 'person_id',
-                            CHtml::listData(LoanPersons::model()->findAll(['order' => 'name ASC']), 'id', 'name'),
-                            ['class' => 'lt-select', 'prompt' => 'Select Person']
-                    ); ?>
-                    <svg class="lt-sel-chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <div class="lt-sel-row">
+                    <div class="lt-sel-wrap">
+                        <i class="fa fa-user lt-sel-icon"></i>
+                        <?= $form->dropDownList(
+                                $model, 'person_id',
+                                CHtml::listData(LoanPersons::model()->findAll(['order' => 'name ASC']), 'id', 'name'),
+                                ['class' => 'lt-select lt-person-select', 'prompt' => 'Select Person']
+                        ); ?>
+                        <svg class="lt-sel-chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <?php if ($canQuickAddPerson): ?>
+                    <button type="button" class="lt-add-person" id="lt-add-person-btn" title="Add a new person">
+                        <i class="fa fa-user-plus"></i> <span>New Person</span>
+                    </button>
+                    <?php endif; ?>
                 </div>
 
                 <div id="person-balance-box" class="lt-balance-box">
@@ -266,7 +296,113 @@
 
 <?php $this->endWidget(); ?>
 
+<?php $this->renderPartial('application.modules.loan.views.shared._personCombo'); ?>
+
+<?php if ($canQuickAddPerson): ?>
+<!-- Quick add person (outside the transaction form so it never submits with it) -->
+<div class="lt-qp-overlay" id="lt-qp-overlay" role="dialog" aria-modal="true" aria-labelledby="lt-qp-title">
+    <div class="lt-qp">
+        <div class="lt-qp-head">
+            <span id="lt-qp-title"><i class="fa fa-user-plus" style="margin-right:6px"></i> New <?= CHtml::encode(LoanBook::label()) ?> Person</span>
+            <button type="button" class="lt-qp-close" id="lt-qp-close" aria-label="Close">&times;</button>
+        </div>
+        <div class="lt-qp-body">
+            <div>
+                <div class="lt-fl">
+                    <i class="fa fa-user lt-fl-icon"></i>
+                    <input type="text" id="lt-qp-name" class="lt-fl-input" placeholder=" " maxlength="150" autocomplete="off">
+                    <label class="lt-fl-label" for="lt-qp-name">Full Name</label>
+                </div>
+                <span class="lt-error" id="lt-qp-name-err"></span>
+            </div>
+            <div>
+                <div class="lt-fl">
+                    <i class="fa fa-phone lt-fl-icon"></i>
+                    <input type="text" id="lt-qp-phone" class="lt-fl-input" placeholder=" " maxlength="50" autocomplete="off">
+                    <label class="lt-fl-label" for="lt-qp-phone">Phone (optional)</label>
+                </div>
+                <span class="lt-error" id="lt-qp-phone-err"></span>
+            </div>
+        </div>
+        <div class="lt-qp-foot">
+            <button type="button" class="lt-qp-cancel" id="lt-qp-cancel">Cancel</button>
+            <button type="button" class="lt-qp-save" id="lt-qp-save">Add Person</button>
+        </div>
+    </div>
+</div>
 <script>
+    $(function () {
+        var $overlay = $('#lt-qp-overlay'), $name = $('#lt-qp-name'), $phone = $('#lt-qp-phone'),
+            $save = $('#lt-qp-save'), $select = $('#LoanTransactions_person_id'), saving = false;
+
+        function clearErrors() {
+            $('#lt-qp-name-err, #lt-qp-phone-err').text('');
+            $name.add($phone).removeClass('is-invalid');
+        }
+        function openQp(prefill) {
+            clearErrors();
+            $name.val(prefill || ''); $phone.val('');
+            $overlay.addClass('lt-qp-open');
+            $name.trigger('focus');
+        }
+        function closeQp() {
+            $overlay.removeClass('lt-qp-open');
+            $('#lt-add-person-btn').trigger('focus');
+        }
+        function savePerson() {
+            if (saving) return;
+            clearErrors();
+            if (!$.trim($name.val())) {
+                $name.addClass('is-invalid').trigger('focus');
+                $('#lt-qp-name-err').text('Name cannot be blank.');
+                return;
+            }
+            saving = true;
+            $save.prop('disabled', true).text('Adding...');
+            $.ajax({
+                url: '<?= Yii::app()->createUrl(LoanBook::route('loanPersons/create')) ?>',
+                type: 'POST',
+                dataType: 'json',
+                data: { LoanPersons: { name: $.trim($name.val()), phone: $.trim($phone.val()), status: 1 } }
+            }).done(function (res) {
+                if (res && res.status === 'success' && res.id) {
+                    // Add to the dropdown, select it and load its balance.
+                    $select.append($('<option>').val(res.id).text(res.name));
+                    $select.val(String(res.id)).removeClass('is-invalid').trigger('change');
+                    toastr.success('Person added');
+                    closeQp();
+                    $('#LoanTransactions_amount').trigger('focus');
+                } else if (res && (res.LoanPersons_name || res.LoanPersons_phone)) {
+                    if (res.LoanPersons_name)  { $name.addClass('is-invalid');  $('#lt-qp-name-err').text(res.LoanPersons_name[0]); }
+                    if (res.LoanPersons_phone) { $phone.addClass('is-invalid'); $('#lt-qp-phone-err').text(res.LoanPersons_phone[0]); }
+                } else {
+                    toastr.error('Could not add the person. Please try again.');
+                }
+            }).fail(function () {
+                toastr.error('Could not add the person. Please try again.');
+            }).always(function () {
+                saving = false;
+                $save.prop('disabled', false).text('Add Person');
+            });
+        }
+
+        $('#lt-add-person-btn').on('click', function () { openQp(''); });
+        // The person picker offers "Add ... as a new person" when a search finds nobody.
+        $(document).off('lt:quick-add-person').on('lt:quick-add-person', function (e, name) { openQp(name); });
+        $('#lt-qp-close, #lt-qp-cancel').on('click', closeQp);
+        $save.on('click', savePerson);
+        $overlay.on('mousedown', function (e) { if (e.target === this) closeQp(); });
+        $overlay.on('keydown', function (e) {
+            if (e.key === 'Escape') { closeQp(); }
+            else if (e.key === 'Enter') { e.preventDefault(); savePerson(); }
+        });
+    });
+</script>
+<?php endif; ?>
+
+<script>
+    $('select.lt-person-select').each(function () { window.ltInitPersonCombo(this); });
+
     var picker = new Lightpick({
         field: document.getElementById('LoanTransactions_transaction_date'),
         onSelect: function (date) {

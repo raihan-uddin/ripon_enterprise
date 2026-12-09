@@ -58,7 +58,7 @@ $this->widget('application.components.BreadCrumb', array(
             <div class="col-sm-12 col-md-3">
                 <div class="form-group">
                     <label class="loan-filter-label">Person <span style="color:#aaa; font-weight:400;">(optional — সকলের জন্য ফাঁকা রাখুন)</span></label>
-                    <select id="loan_person_id" class="form-control">
+                    <select id="loan_person_id" class="form-control lt-person-select">
                         <option value="0">— সকল ব্যক্তি (All) —</option>
                         <?php foreach ($persons as $p): ?>
                             <option value="<?= $p->id ?>"><?= htmlspecialchars($p->name) ?>
@@ -109,7 +109,12 @@ $this->widget('application.components.BreadCrumb', array(
     </div>
 </div>
 
+<?php $this->renderPartial('application.modules.loan.views.shared._personCombo'); ?>
+
 <script>
+// Type-to-search person filter (shared with the loan transaction form).
+$('select.lt-person-select').each(function () { window.ltInitPersonCombo(this); });
+
 function loadLoanLedger() {
     var dateFrom = $('#loan_date_from').val();
     var dateTo   = $('#loan_date_to').val();
@@ -140,6 +145,10 @@ function loadLoanLedger() {
 
 $(document).on('keypress', '#loan_date_from, #loan_date_to', function (e) {
     if (e.which === 13) loadLoanLedger();
+});
+// Enter in the person box searches too, unless it was just used to pick a name from the list.
+$(document).on('keydown', '#loanFilterCard .lt-cb-input', function (e) {
+    if (e.key === 'Enter' && !e.isDefaultPrevented()) loadLoanLedger();
 });
 
 $(document).ready(function () {
