@@ -36,13 +36,15 @@ $bookLabel = $books[$book];
 .lt-mv-seg span{display:flex;align-items:center;min-height:44px;padding:0 20px;border-radius:6px;font-size:14px;touch-action:manipulation;font-weight:700;color:#475569}
 .lt-mv-seg input:checked + span{background:#4f46e5;color:#fff;box-shadow:0 2px 6px rgba(79,70,229,.35)}
 .lt-mv-seg input:focus-visible + span{outline:2px solid #a5b4fc}
-.lt-mv-flow{display:flex;align-items:stretch;gap:12px;margin-bottom:16px}
+.lt-mv-flow{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:16px}
 .lt-mv-box{flex:1;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 12px;min-width:0}
 .lt-mv-box .k{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#64748b;margin-bottom:4px}
 .lt-mv-box .v{font-size:14px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lt-mv-box .m{font-size:12px;color:#475569;margin-top:2px}
-.lt-mv-arrow{display:flex;align-items:center;color:#6366f1;font-size:18px}
-#loan-person-move-form .lt-cb-list{min-width:260px}
+.lt-mv-arrow{display:flex;justify-content:center;color:#6366f1;font-size:18px;line-height:1}
+.lt-mv-arrow i{transform:rotate(90deg)}
+#loan-person-move-form .lt-cb-input{min-height:46px;font-size:15px}
+#loan-person-move-form .lt-cb-list{min-width:100%}
 .lt-mv-warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
 .lt-mv-err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
 .lt-mv-confirm{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;font-size:14px;color:#334155;margin:0;cursor:pointer;touch-action:manipulation}
@@ -149,6 +151,13 @@ $bookLabel = $books[$book];
 (function () {
     var $form = $('#loan-person-move-form');
     $form.find('select.lt-person-select').each(function () { window.ltInitPersonCombo(this); });
+
+    // The dialog was positioned while still empty; re-centre it now that the form is in,
+    // so the Move button is on screen (a tall form gets pinned to the top instead).
+    var $dlg = $form.closest('.ui-dialog-content');
+    if ($dlg.length && $dlg.dialog('instance')) {
+        $dlg.dialog('option', 'position', {my: 'center', at: 'center', of: window, collision: 'fit'});
+    }
 
     function refresh() {
         var to = $('#move_to').val();
