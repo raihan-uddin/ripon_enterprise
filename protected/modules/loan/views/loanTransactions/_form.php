@@ -1,9 +1,10 @@
 <style>
 /* ── lt- card shell ─────────────────────────────────── */
-.lt-card{border:none;border-radius:16px;overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,.04),0 12px 36px rgba(0,0,0,.10);margin-bottom:24px}
+/* overflow stays visible so the person picker's dropdown is not clipped at the card edge */
+.lt-card{border:none;border-radius:16px;overflow:visible;box-shadow:0 4px 6px rgba(0,0,0,.04),0 12px 36px rgba(0,0,0,.10);margin-bottom:24px}
 
 /* header */
-.lt-card-header{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);padding:20px 26px;position:relative;overflow:hidden}
+.lt-card-header{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%);padding:20px 26px;position:relative;overflow:hidden;border-radius:16px 16px 0 0}
 .lt-card-header::before{content:'';position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.18) 1.2px,transparent 1.2px);background-size:22px 22px;pointer-events:none}
 .lt-card-header::after{content:'';position:absolute;top:-50px;right:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
 .lt-header-row{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
@@ -15,7 +16,7 @@
 .lt-card-body{padding:22px 26px;background:#fff}
 
 /* footer */
-.lt-card-footer{background:#f8fafc;border-top:1px solid #f1f5f9;padding:14px 26px;display:flex;gap:10px;justify-content:flex-end}
+.lt-card-footer{background:#f8fafc;border-top:1px solid #f1f5f9;padding:14px 26px;display:flex;gap:10px;justify-content:flex-end;border-radius:0 0 16px 16px}
 
 /* ── floating-label group ───────────────────────────── */
 .lt-fl{position:relative;margin-bottom:0}
