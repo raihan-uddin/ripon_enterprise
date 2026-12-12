@@ -118,6 +118,166 @@ class LoanPersonsController extends Controller
         }
     }
 
+    /**
+     * Moves a person's entire history to another person.
+     *
+     * Same book: every transaction is reassigned to the target person; the
+     * source is left empty, marked Inactive, and its note records where the
+     * history went.
+     *
+     * Other book (e.g. Loan -> SR Loan): the transactions are copied into the
+     * other book's table for an existing person there, or for a new copy of
+     * the person, and then the transactions AND the person are deleted from
+     * this book, so nothing is left behind here.
+     *
+     * Runs inside the update dialog. A POST with action=move performs the
+     * move; any other request (re)renders the form, e.g. after switching the
+     * destination book. Both answer in JSON.
+     */
+    public function actionMove($id)
+    {
+        $source = $this->loadModel($id);
+        $here   = LoanBook::id();
+        $error  = null;
+
+        // Books the user may move into: this one, plus any other book where
+        // they may record transactions.
+        $books = array();
+        foreach (LoanBook::ids() as $b) {
+            if ($b === $here || LoanBook::canIn($b, 'LoanTransactions', 'Create')) {
+                $books[$b] = LoanBook::of($b, 'label');
+            }
+        }
+        $book  = isset($_POST['move_book'], $books[$_POST['move_book']]) ? $_POST['move_book'] : $here;
+        $cross = $book !== $here;
+        $canCreateThere = LoanBook::canIn($book, 'LoanPersons', 'Create');
+
+        $personsThere = LoanBook::of($book, 'persons');
+        $txHere       = LoanBook::of($here, 'transactions');
+        $txThere      = LoanBook::of($book, 'transactions');
+        $db           = Yii::app()->db;
+
+        if (Yii::app()->request->isPostRequest && isset($_POST['action']) && $_POST['action'] === 'move') {
+            $to     = isset($_POST['move_to']) ? (string)$_POST['move_to'] : '';
+            $isNew  = $cross && $to === 'new' && $canCreateThere;
+            $target = null;
+            if (!$isNew && (int)$to > 0) {
+                $target = $db->createCommand("SELECT id, name, note FROM {$personsThere} WHERE id = :id")
+                    ->queryRow(true, array(':id' => (int)$to));
+            }
+
+            if (!$isNew && !$target) {
+                $error = 'Select the person to move to.';
+            } elseif (!$cross && (int)$target['id'] === (int)$source->id) {
+                $error = 'Cannot move a person to themselves.';
+            } elseif (!$cross && !$db->createCommand("SELECT 1 FROM {$txHere} WHERE person_id = :pid LIMIT 1")->queryScalar(array(':pid' => $source->id))) {
+                $error = 'This person has no transactions, so there is nothing to move.';
+            } elseif (empty($_POST['move_confirm'])) {
+                $error = 'Tick the confirmation box to continue.';
+            } else {
+                $trx = $db->beginTransaction();
+                try {
+                    $balance = number_format((float)$source->getBalance(), 2);
+                    $who     = Yii::app()->user->name;
+                    $stamp   = date('Y-m-d H:i');
+
+                    if (!$cross) {
+                        $moved = $db->createCommand()->update(
+                            $txHere,
+                            array('person_id' => $target['id']),
+                            'person_id = :src',
+                            array(':src' => $source->id)
+                        );
+                        $source->note = trim((string)$source->note . "\n" . sprintf(
+                            '[%s] %d transaction(s), balance %s, moved to "%s" (#%d) by %s.',
+                            $stamp, $moved, $balance, $target['name'], $target['id'], $who
+                        ));
+                        $source->status = 0;
+                        if (!$source->save(false)) {
+                            throw new CException('Could not update the source person.');
+                        }
+                    } else {
+                        if ($isNew) {
+                            $db->createCommand()->insert($personsThere, array(
+                                'name'       => $source->name,
+                                'phone'      => $source->phone,
+                                'email'      => $source->email,
+                                'address'    => $source->address,
+                                'note'       => $source->note,
+                                'status'     => 1,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'created_by' => Yii::app()->user->id,
+                            ));
+                            $target = array('id' => (int)$db->getLastInsertID(), 'name' => $source->name, 'note' => $source->note);
+                        }
+
+                        $moved = $db->createCommand(
+                            "INSERT INTO {$txThere} (person_id, transaction_type, amount, transaction_date, note, created_at, created_by)
+                             SELECT :tid, transaction_type, amount, transaction_date, note, created_at, created_by
+                             FROM {$txHere} WHERE person_id = :src ORDER BY id"
+                        )->execute(array(':tid' => $target['id'], ':src' => $source->id));
+
+                        $db->createCommand()->update($personsThere, array(
+                            'note' => trim((string)$target['note'] . "\n" . sprintf(
+                                '[%s] %d transaction(s), balance %s, moved in from %s person "%s" by %s.',
+                                $stamp, $moved, $balance, LoanBook::label(), $source->name, $who
+                            )),
+                        ), 'id = :id', array(':id' => $target['id']));
+
+                        $db->createCommand()->delete($txHere, 'person_id = :src', array(':src' => $source->id));
+                        $db->createCommand()->delete(LoanBook::personsTable(), 'id = :src', array(':src' => $source->id));
+                    }
+
+                    $trx->commit();
+                } catch (Exception $e) {
+                    $trx->rollback();
+                    Yii::log('Loan person move failed: ' . $e->getMessage(), CLogger::LEVEL_ERROR);
+                    $error = 'Move failed, nothing was changed. Please try again.';
+                }
+
+                if ($error === null) {
+                    $msg = 'Moved ' . (int)$moved . ' transaction(s) from <b>' . CHtml::encode($source->name)
+                        . '</b> to <b>' . CHtml::encode($target['name']) . '</b>';
+                    $msg .= $cross
+                        ? ' in ' . CHtml::encode(LoanBook::of($book, 'label')) . '. ' . CHtml::encode($source->name)
+                            . ' was removed from ' . CHtml::encode(LoanBook::label()) . '.'
+                        : '.';
+                    echo CJSON::encode(array(
+                        'status'  => 'success',
+                        'content' => '<div class="alert alert-success">' . $msg . '</div>',
+                    ));
+                    Yii::app()->end();
+                }
+            }
+        }
+
+        $txCount = (int)$db->createCommand("SELECT COUNT(*) FROM {$txHere} WHERE person_id = :pid")
+            ->queryScalar(array(':pid' => $source->id));
+
+        $sql = "SELECT id, name, status FROM {$personsThere}" . ($cross ? '' : ' WHERE id <> :id')
+            . ' ORDER BY status DESC, name ASC';
+        $others = $db->createCommand($sql)->queryAll(true, $cross ? array() : array(':id' => $source->id));
+
+        echo CJSON::encode(array(
+            'status'  => 'failure',
+            'content' => $this->renderPartial('_move', array(
+                'source'    => $source,
+                'others'    => $others,
+                'txCount'   => $txCount,
+                'balance'   => $source->getBalance(),
+                'error'     => $error,
+                'books'     => $books,
+                'book'      => $book,
+                'cross'     => $cross,
+                // quick add creates in this book, so only offer it for same-book moves
+                'canAdd'    => !$cross && LoanBook::can('LoanPersons', 'Create'),
+                'canNewThere' => $cross && $canCreateThere,
+                'selected'  => !empty($_POST['move_to']) ? (string)$_POST['move_to'] : ($cross && $canCreateThere ? 'new' : ''),
+            ), true, true),
+        ));
+        Yii::app()->end();
+    }
+
 	/**
 	 * Manages all models.
 	 */
