@@ -668,8 +668,9 @@ Yii::app()->clientScript->registerCoreScript("jquery.ui");
                 <div class="form-group row">
                     <?php echo $form->labelEx($model, 'customer_id', ['class' => 'col-sm-4 col-form-label']); ?>
                     <div class="col-sm-8">
-                        <input type="text" id="customer_id_text" class="form-control" readonly
-                               value="<?= $customer->company_name ?>">
+                        <input type="text" id="customer_id_text" class="form-control" autocomplete="off"
+                               placeholder="Type to search and change customer"
+                               value="<?= CHtml::encode($customer ? $customer->company_name : '') ?>">
                         <?php echo $form->hiddenField($model, 'customer_id', array('maxlength' => 255, 'class' => 'form-control')); ?>
                     </div>
                     <span class="help-block"
@@ -681,6 +682,14 @@ Yii::app()->clientScript->registerCoreScript("jquery.ui");
 
                             const $input = $('#customer_id_text');
                             const $hidden = $('#SellOrder_customer_id');
+                            let selectedName = $input.val();
+
+                            // Typing invalidates the current pick until a customer is chosen from the list
+                            $input.on('input', function () {
+                                if ($input.val() !== selectedName) {
+                                    $hidden.val('');
+                                }
+                            });
 
                             $input.autocomplete({
                                 minLength: 1,
@@ -705,6 +714,7 @@ Yii::app()->clientScript->registerCoreScript("jquery.ui");
 
                                                 $input.val(item.value || item.name);
                                                 $hidden.val(item.id);
+                                                selectedName = $input.val();
                                                 $input.autocomplete('close');
                                                 return;
                                             }
@@ -718,6 +728,7 @@ Yii::app()->clientScript->registerCoreScript("jquery.ui");
                                 select: function (event, ui) {
                                     $input.val(ui.item.value || ui.item.name);
                                     $hidden.val(ui.item.id);
+                                    selectedName = $input.val();
                                     return false;
                                 }
                             })

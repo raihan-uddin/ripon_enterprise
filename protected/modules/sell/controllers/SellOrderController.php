@@ -240,11 +240,33 @@ class SellOrderController extends RController
         $transaction = Yii::app()->db->beginTransaction();
         try {
             if (isset($_POST['SellOrder'], $_POST['SellOrderDetails'])) {
+                $oldCustomerId = (int)$model->customer_id;
                 $model->attributes = $_POST['SellOrder'];
                 $model->discount_percentage = 0;
                 $model->discount_amount = $_POST['SellOrder']['discount_amount'];
                 $model->total_due = $_POST['SellOrder']['grand_total'] - $model->total_paid;
-                if ($model->save()) {
+
+                $customerChanged = (int)$model->customer_id !== $oldCustomerId;
+                if ($customerChanged && !Customers::model()->exists('id = :id', [':id' => (int)$model->customer_id])) {
+                    $model->addError('customer_id', 'Selected customer does not exist.');
+                }
+
+                if (!$model->hasErrors() && $model->save()) {
+
+                    // Money receipts and returns booked against this invoice follow the new customer,
+                    // otherwise the old customer's ledger keeps payments for an invoice it no longer owns.
+                    if ($customerChanged) {
+                        MoneyReceipt::model()->updateAll(
+                            ['customer_id' => (int)$model->customer_id],
+                            'invoice_id = :sid',
+                            [':sid' => (int)$model->id]
+                        );
+                        SellReturn::model()->updateAll(
+                            ['customer_id' => (int)$model->customer_id],
+                            'sell_id = :sid',
+                            [':sid' => (int)$model->id]
+                        );
+                    }
 
                     $qtyList = $_POST['SellOrderDetails']['temp_qty'] ?? [];
 
@@ -384,6 +406,11 @@ class SellOrderController extends RController
                     ));
                     Yii::app()->end();
                 } else {
+                    if ($model->hasErrors('customer_id')) {
+                        // CActiveForm::validate() would re-run rules and drop this manual error
+                        echo CJSON::encode([CHtml::activeId($model, 'customer_id') => $model->getErrors('customer_id')]);
+                        Yii::app()->end();
+                    }
                     $error = CActiveForm::validate($model);
                     if ($error != '[]')
                         echo $error;
