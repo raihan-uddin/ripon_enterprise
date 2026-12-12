@@ -19,6 +19,8 @@ This is a PHP/Yii 1.x enterprise ERP system for inventory management with integr
 
 **Gii code generator:** available at `/gii` (password: `admin`) — generates CRUD scaffolding for new models.
 
+**Production deploy:** `soft.tmebd.com` on Hostinger — SSH `-p 65002 u582684567@89.116.192.114`, then `git pull --ff-only origin main` in `~/domains/tmebd.com/public_html/soft`. Full steps, migrations and rollback: `docs/deployment.md`.
+
 **Qodana static analysis:** configured in `qodana.yaml` for PHP 8.0 (run via JetBrains Qodana CLI).
 
 ## Architecture
