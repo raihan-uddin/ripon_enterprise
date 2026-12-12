@@ -62,11 +62,12 @@ if (LoanBook::can('LoanPersons', 'Create')) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 6px;
-        font-size: 14px;
-        margin: 2px;
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        font-size: 16px;
+        margin: 3px 4px;
+        touch-action: manipulation;
         text-decoration: none;
         transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
         box-shadow: 0 1px 3px rgba(0,0,0,0.08);
@@ -87,11 +88,13 @@ if (LoanBook::can('LoanPersons', 'Create')) {
     .btn-payment  { background: #e8f4fd; color: #1a6fa3; border: 1px solid #a8cce8; }
     .btn-edit     { background: #fff8e6; color: #8a6200; border: 1px solid #e0c870; }
     .btn-delete   { background: #fdecea; color: #b71c1c; border: 1px solid #e8a8a8; }
+    .btn-move { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; }
 
     .btn-preview:hover  { background: #c8ecd1; color: #155a2e; }
     .btn-payment:hover  { background: #cce6f8; color: #114e7a; }
     .btn-edit:hover     { background: #ffefc0; color: #6b4a00; }
     .btn-delete:hover   { background: #fad4d0; color: #8b1111; }
+    .btn-move:hover { background: #e0e7ff; color: #3730a3; }
 
     /* ── Actions cell ── */
     .actions-cell {
@@ -304,11 +307,12 @@ if (LoanBook::can('LoanPersons', 'Create')) {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 6px;
-        font-size: 14px;
-        margin: 2px;
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        font-size: 16px;
+        margin: 3px 4px;
+        touch-action: manipulation;
         text-decoration: none;
         transition: background 0.15s, transform 0.1s, box-shadow 0.1s;
         box-shadow: 0 1px 3px rgba(0,0,0,0.08);
@@ -550,9 +554,22 @@ endforeach;
                             [
                                     'header' => 'Options',
                                     'class' => 'CButtonColumn',
-                                    'template' => '{update} {delete}',
+                                    'template' => '{move} {update} {delete}',
                                     'htmlOptions' => ['class' => 'actions-cell'],
                                     'buttons' => [
+                                            'move' => [
+                                                    'label' => '<i class="fa fa-exchange"></i>',
+                                                    'imageUrl' => false,
+                                                    'url' => 'Yii::app()->createUrl(LoanBook::route("loanPersons/move"), array("id" => $data->id))',
+                                                    'visible' => 'LoanBook::can("LoanPersons", "Move")',
+                                                    'options' => ['class' => 'action-btn btn-move', 'rel' => 'tooltip', 'data-toggle' => 'tooltip', 'title' => 'Move all history to another person'],
+                                                    'click' => "function(e){
+                                        e.preventDefault();
+                                        $('#update-dialog').children(':eq(0)').empty();
+                                        updateDialog($(this).attr('href'));
+                                        $('#update-dialog').dialog('option', 'title', 'Move " . CJavaScript::quote(LoanBook::label()) . " Person').dialog('open');
+                                    }",
+                                            ],
                                             'update' => [
                                                     'label' => '<i class="fa fa-pencil-square-o"></i>',
                                                     'imageUrl' => false,
@@ -561,7 +578,7 @@ endforeach;
                                         e.preventDefault();
                                         $('#update-dialog').children(':eq(0)').empty();
                                         updateDialog($(this).attr('href'));
-                                        $('#update-dialog').dialog('open');
+                                        $('#update-dialog').dialog('option', 'title', 'Update " . CJavaScript::quote(LoanBook::label()) . " Person').dialog('open');
                                     }",
                                             ],
                                             'delete' => [
@@ -651,7 +668,9 @@ function updateDialog( url, act )
     url = form.attr( 'action' );
   }
   {$updateJS}
-}"); ?>
+}
+// Dialog content (e.g. the Move form) reloads itself through this.
+window.updateDialog = updateDialog;"); ?>
 
 <?php
 Yii::app()->clientScript->registerScript('updateDialogCreate', "

@@ -101,8 +101,32 @@ class LoanBook
      */
     public static function can($controller, $action)
     {
+        return self::canIn(self::$_current, $controller, $action);
+    }
+
+    /** @return string[] all book ids, e.g. array('loan', 'srloan') */
+    public static function ids()
+    {
+        return array_keys(self::$_books);
+    }
+
+    /**
+     * A setting of any book, not just the current one
+     * ('label', 'persons', 'transactions', 'ledgerRoute').
+     */
+    public static function of($id, $key)
+    {
+        if (!isset(self::$_books[$id][$key])) {
+            throw new CException("Unknown loan book setting: $id.$key");
+        }
+        return self::$_books[$id][$key];
+    }
+
+    /** Like can(), but for any book, e.g. canIn('srloan', 'LoanTransactions', 'Create'). */
+    public static function canIn($id, $controller, $action)
+    {
         $user = Yii::app()->user;
-        $item = ucfirst(self::$_current) . '.' . $controller;
+        $item = ucfirst($id) . '.' . $controller;
         return $user->checkAccess($item . '.*') || $user->checkAccess($item . '.' . $action);
     }
 
