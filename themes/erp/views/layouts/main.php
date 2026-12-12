@@ -50,6 +50,29 @@ $cs->registerScriptFile(Yii::app()->theme->baseUrl . '/dist/js/adminlte.min.js')
 $cs->registerScriptFile(Yii::app()->theme->baseUrl . '/js/lightpick.js');
 //$cs->registerScriptFile(Yii::app()->theme->baseUrl . '/js/bootstrap-autocomplete.min.js');
 $cs->registerScriptFile(Yii::app()->theme->baseUrl . '/js/as-min.js');
+// Autocomplete lists are wider than narrow inputs (see custom.css); keep them on screen
+// sideways instead of running off the right edge on the tablet. Set before any page
+// creates an autocomplete, so it is the default for all of them.
+// Several search endpoints answer "nothing matched" with a placeholder row
+// ({id: '', label: 'No data found!'}). A tap on it used to put that text into the
+// box as if it were a real pick, so it is made non-selectable for every autocomplete.
+$cs->registerScript('ac-touch-defaults', <<<'JS'
+if ($.ui && $.ui.autocomplete) {
+    var acProto = $.ui.autocomplete.prototype;
+    acProto.options.position.collision = 'fit none';
+    var acTrigger = acProto._trigger;
+    acProto._trigger = function (type, event, data) {
+        var item = data && data.item;
+        if ((type === 'select' || type === 'focus') && item && (item.id === '' || item.id == null)
+            && /no data found/i.test(String(item.label || item.value || ''))) {
+            if (type === 'select') { this.close(); }
+            return false;
+        }
+        return acTrigger.apply(this, arguments);
+    };
+}
+JS
+    , CClientScript::POS_HEAD);
 ?>
 </body>
 </html>

@@ -4,7 +4,7 @@
         text-align: center !important;
     }
     .ui-autocomplete {
-        max-height: 250px;
+        max-height: min(720px, 75vh);
         overflow-y: auto;
         background: #fff;
         border: 1px solid #ccc;
@@ -16,7 +16,7 @@
     }
 
     .autocomplete-item {
-        padding: 10px 14px;
+        padding: 0; /* the global .ui-menu-item-wrapper rule pads the inner box */
         cursor: pointer;
         transition: background-color 0.2s ease-in-out;
         border-bottom: 1px solid #f0f0f0;

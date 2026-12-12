@@ -571,7 +571,7 @@ Yii::app()->clientScript->registerCoreScript("jquery.ui");
                                                 </div>
                                             </div>
                                             <div class="customer-ac-arrow">
-                                                <i class="fas fa-chevron-right"></i>
+                                                <i class="fa fa-chevron-right"></i>
                                             </div>
                                         </div>
                                     `)
