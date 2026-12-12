@@ -73,17 +73,145 @@ ui-state-active h4,
     color: #26004d;
 }
 
-.ui-menu-item {
-    height: 80px;
-    border: 1px solid #ececf9;
+/* ================================================================
+   AUTOCOMPLETE DROPDOWNS — touch first
+   The app is used mostly on a tablet with a finger, so every
+   jQuery UI autocomplete list gets: rows sized to their content but
+   never smaller than a finger (56px), readable 15px text, a visible
+   pressed state (no hover on touch), and a list that scrolls on its
+   own without dragging the page. Applies to every autocomplete in the
+   app; page-specific card styles (e.g. .customer-ac) refine it below.
+   ================================================================ */
+.ui-autocomplete {
+    max-height: min(720px, 75vh);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    z-index: 9999 !important;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
 }
-.ui-menu-item:hover, .ui-menu-item:active, .ui-menu-item:focus, .ui-menu-item a:hover, .ui-menu-item a:active, .ui-menu-item a:focus {
-    background-color: #f4f4f4 !important;
-    color: black;!important;
+.ui-autocomplete .ui-menu-item {
+    height: auto;
+    min-height: 56px;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid #eef0f6;
+    list-style: none;
+}
+.ui-autocomplete .ui-menu-item:last-child {
+    border-bottom: 0;
+}
+.ui-autocomplete .ui-menu-item-wrapper {
+    display: block;
+    min-height: 56px;
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 15px;
+    line-height: 1.35;
+    color: #212529;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.ui-autocomplete {
+    /* jQuery UI sizes the list to the input; a narrow input made long product
+       names wrap into 100px rows. */
+    min-width: min(440px, calc(100vw - 16px));
+}
+.ui-autocomplete .ui-menu-item-wrapper.row {          /* Bootstrap .row used as the item body */
+    margin: 0;
+}
+/* Reports render rows as <li class="list-group-item p-2"><div class="row"><p class="m-1">…;
+   the wrapper already pads, so drop the stacked Bootstrap spacing. */
+.ui-autocomplete li.list-group-item {
+    padding: 0 !important;
+    border-width: 0 0 1px 0;
+}
+.ui-autocomplete .ui-menu-item-wrapper p {
+    margin: 0 0 2px !important;
+}
+.ui-autocomplete .ui-menu-item-wrapper [class*="col-"] {
+    padding: 0;
+    flex: 1 1 auto;
+    max-width: 100%;
+}
+.ui-autocomplete .ui-menu-item-wrapper small {
+    font-size: 12.5px;
+    color: #6c757d;
+}
+.ui-autocomplete .ui-menu-item-wrapper.ui-state-active,
+.ui-autocomplete .ui-menu-item-wrapper:active {
+    background: #f0fbff !important;
+    border-color: #17a2b8 !important;
+    color: #212529 !important;
+    margin: 0;
 }
 
 .ui-widget-content .ui-state-active {
     border: none !important;
+}
+
+/* Customer search card list (sell order / draft forms): size rows to content,
+   the card itself draws the hover state. */
+.customer-ac .ui-menu-item {
+    border: 0;
+}
+.customer-ac .ui-menu-item:hover,
+.customer-ac .ui-menu-item:active,
+.customer-ac .ui-menu-item:focus {
+    background-color: transparent !important;
+}
+.customer-ac .ui-menu-item + .ui-menu-item {
+    margin-top: 6px !important;
+}
+/* keyboard-highlighted row (jQuery UI puts ui-state-active on the card itself) */
+.customer-ac .customer-ac-card.ui-state-active {
+    background: #f0fbff !important;
+    border: 1px solid #17a2b8 !important;
+    color: inherit;
+    margin: 0;
+}
+.customer-ac-arrow {
+    color: #adb5bd;
+    font-size: 12px;
+}
+
+/* Touch sizing — the app is mostly used on a tablet: each row is a
+   finger-sized target (>= 48px) with readable text, and the list scrolls
+   smoothly with a finger. */
+.customer-ac {
+    max-height: min(720px, 80vh) !important; /* 10 rows of 64px + gaps when the screen allows */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+}
+.customer-ac .customer-ac-card {
+    display: grid;               /* name/meta + arrow; the generic wrapper rule sets block */
+    min-height: 64px;
+    padding: 12px 16px;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+.customer-ac .customer-ac-name {
+    font-size: 15px;
+    line-height: 1.3;
+}
+.customer-ac .customer-ac-meta {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+.customer-ac .customer-ac-card:active {
+    background: #e2f6fb;
+    border-color: #17a2b8;
 }
 
 .list_item_container {

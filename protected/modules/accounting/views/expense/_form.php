@@ -149,7 +149,8 @@ ul.ui-autocomplete.ui-menu{
     border:1px solid #e5e7eb!important;border-radius:8px!important;
     box-shadow:0 4px 16px rgba(0,0,0,.10)!important;
     padding:4px 0!important;margin:4px 0 0!important;
-    max-height:240px;overflow-y:auto;overflow-x:hidden;
+    max-height:min(560px,60vh);overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     background:#fff!important;z-index:10000!important;
     list-style:none!important;
     scrollbar-width:thin;scrollbar-color:#e2e8f0 transparent}
@@ -166,9 +167,10 @@ ul.ui-autocomplete li.ui-menu-item a,
 ul.ui-autocomplete li.ui-menu-item div,
 ul.ui-autocomplete li.ui-menu-item .ui-menu-item-wrapper{
     display:block!important;
-    padding:6px 12px!important;margin:0!important;
-    font-size:14px!important;line-height:1.2!important;
-    height:auto!important;min-height:0!important;max-height:36px!important;
+    padding:15px 14px!important;margin:0!important;
+    font-size:15px!important;line-height:1.3!important;
+    height:auto!important;min-height:52px!important;max-height:none!important;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent;
     overflow:hidden!important;
     color:#334155!important;background:transparent!important;
     border:none!important;border-radius:0!important;box-shadow:none!important;

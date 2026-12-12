@@ -199,10 +199,11 @@ $form = $this->beginWidget('CActiveForm', array(
 .ui-autocomplete{
     border:1px solid #e2e8f0!important;border-radius:10px!important;
     box-shadow:0 8px 24px rgba(0,0,0,.12)!important;
-    padding:4px 0!important;max-height:260px;overflow-y:auto;}
+    padding:4px 0!important;max-height:min(720px,75vh);overflow-y:auto;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 .ui-autocomplete .ui-menu-item a,
 .ui-autocomplete .ui-menu-item-wrapper{
-    padding:6px 12px!important;font-size:13px!important;
+    padding:10px 14px!important;font-size:15px!important;min-height:56px;
     border-radius:6px;margin:2px 4px;display:block;}
 .ui-autocomplete .ui-menu-item a:hover,
 .ui-autocomplete .ui-state-focus{
