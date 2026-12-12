@@ -19,6 +19,24 @@ class LoanBook
 {
     const DEFAULT_BOOK = 'loan';
 
+    /**
+     * bcrypt hash of the password asked for before deleting a loan person or
+     * transaction (both books). To change it:
+     *     php -r 'echo password_hash("NEW", PASSWORD_BCRYPT), "\n";'
+     */
+    const DELETE_PASSWORD_HASH = '$2y$12$sGf6ReMzOrpWYxGxEe4wW.DldFAbhSi7jOJYy.Pj0PcQkiVO7Q7Ra';
+
+    /**
+     * Stops the request (HTTP 422) unless the POST carries the delete password.
+     */
+    public static function requireDeletePassword()
+    {
+        $given = isset($_POST['delete_password']) ? (string)$_POST['delete_password'] : '';
+        if ($given === '' || !password_verify($given, self::DELETE_PASSWORD_HASH)) {
+            throw new CHttpException(422, 'Wrong password. Nothing was deleted.');
+        }
+    }
+
     private static $_books = array(
         'loan' => array(
             'label'        => 'Loan',

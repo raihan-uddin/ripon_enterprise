@@ -109,6 +109,7 @@ class LoanPersonsController extends Controller
     public function actionDelete($id)
     {
         if (Yii::app()->request->isPostRequest) {
+            LoanBook::requireDeletePassword();
             $this->loadModel($id)->delete();
             if (!isset($_GET['ajax'])) {
                 $this->redirect(['admin']);

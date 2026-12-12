@@ -148,6 +148,10 @@ class LoanTransactionsController extends Controller
 	 */
 	public function actionDelete($id)
 	{
+		if (!Yii::app()->request->isPostRequest) {
+			throw new CHttpException(400);
+		}
+		LoanBook::requireDeletePassword();
 		$this->loadModel($id)->delete();
 
 		// if AJAX request (triggered by deletion via admin grid view), we should not redirect the browser
