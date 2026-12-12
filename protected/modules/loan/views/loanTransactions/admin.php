@@ -630,6 +630,7 @@ endforeach;
                                                 'label' => '<i class="fa fa-trash"></i>',
                                                 'imageUrl' => false,
                                                 'options' => ['class' => 'action-btn btn-delete', 'rel' => 'tooltip', 'data-toggle' => 'tooltip', 'title' => 'Delete'],
+                                                'click' => "function(e){ e.preventDefault(); ltDeleteWithPassword(this, 'loan-transactions-grid'); }",
                                         ],
                                 ]
                         ]
@@ -743,3 +744,5 @@ $(document).on('keypress', '#goto-page-input', function(e) {
     if (e.which === 13) goToPage();
 });
 </script>
+
+<?php $this->renderPartial('application.modules.loan.views.shared._deletePassword'); ?>
