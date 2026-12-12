@@ -704,9 +704,10 @@ Yii::app()->clientScript->registerCoreScript("jquery.ui");
                             $criteria->join = "
                                 LEFT JOIN companies ON companies.id = t.manufacturer_id
                                 LEFT JOIN inventory ON inventory.model_id = t.id
+                                LEFT JOIN prod_items ON t.item_id = prod_items.id
                             ";
                             $criteria->group = "t.id";
-                            $criteria->order = "companies.name ASC, t.model_name ASC";
+                            $criteria->order = "companies.name ASC, prod_items.item_name ASC, t.brand_id ASC, t.model_name ASC";
                             $dataProducts = ProdModels::model()->findAll($criteria);
 
                             $detailsCriteria = new CDbCriteria();
